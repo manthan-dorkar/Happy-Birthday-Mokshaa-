@@ -1,1 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Mokshaa</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@300;400;500;600;800&display=swap');
+
+    :root {
+      --bg-1: #0b0e1a;
+      --bg-2: #171c32;
+      --gold: #f6c96e;
+      --rose: #ff8fa3;
+      --paper: #fffaf2;
+      --ink: #2c2623;
+      --muted: #6f625a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 75%);
+      color: #f8f4ee;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: twinkle var(--dur) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      transform: translateY(16px);
+      z-index: 10;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* SCENE 1: Intro */
+    .intro-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 8vw, 4.5rem);
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-shadow: 0 0 28px rgba(246, 201, 110, 0.35);
+      animation: fadeInUp 1.2s ease forwards;
+      text-align: center;
+    }
+
+    .intro-sub {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: rgba(248, 244, 238, 0.72);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      animation: fadeInUp 1.6s ease forwards;
+      text-align: center;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SCENE 2: Cake */
+    .hint-text {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 48px;
+      letter-spacing: 0.4px;
+      transition: opacity 0.5s ease;
+      animation: pulseHint 2s infinite ease-in-out;
+      text-align: center;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .cake-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cake {
+      position: relative;
+      width: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .candles-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: -4px;
+      z-index: 3;
+    }
+
+    .candle-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .flame {
+      width: 18px;
+      height: 30px;
+      background: radial-gradient(circle at 50% 70%, #fff7c2 0%, #ffb703 45%, #fb5607 100%);
+      border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+      box-shadow: 0 0 22px #ffb703, 0 0 42px rgba(255, 183, 3, 0.55);
+      transform-origin: center bottom;
+      animation: flicker 0.18s infinite alternate ease-in-out;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: scale(0.1) translateY(8px);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      from { transform: rotate(-2deg) scaleY(1); }
+      to { transform: rotate(2deg) scaleY(1.08); }
+    }
+
+    .smoke {
+      position: absolute;
+      top: -12px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(230, 230, 240, 0.65);
+      opacity: 0;
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .smoke.puff {
+      animation: smokeRise 1.4s ease-out forwards;
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0.85; transform: translate(0, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(12px, -55px) scale(2.8); }
+    }
+
+    .wick {
+      width: 3px;
+      height: 9px;
+      background: #2b211e;
+      margin-top: -2px;
+    }
+
+    .candle-num {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 3.1rem;
+      line-height: 0.9;
+      color: #ffd166;
+      -webkit-text-stroke: 2px #d96b00;
+      text-shadow:
+        0 3px 0 #b85300,
+        0 6px 12px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+
+    /* Top Tier: Red Velvet */
+    .tier-top {
+      width: 150px;
+      height: 54px;
+      background: linear-gradient(to right, #7a1927, #a82436, #7a1927);
+      border-radius: 14px 14px 4px 4px;
+      box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Cream Cheese Icing Drip */
+    .icing {
+      position: relative;
+      width: 150px;
+      height: 18px;
+      background: #fff7f0;
+      border-radius: 14px 14px 0 0;
+      margin-bottom: -14px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .drip {
+      width: 18px;
+      height: 28px;
+      background: #fff7f0;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .drip:nth-child(2) { height: 20px; }
+    .drip:nth-child(4) { height: 24px; }
+
+    /* Bottom Tier: Chocolate */
+    .tier-bottom {
+      width: 200px;
+      height: 68px;
+      background: linear-gradient(to right, #3a2016, #5c3424, #3a2016);
+      border-radius: 10px 10px 6px 6px;
+      box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .plate {
+      width: 235px;
+      height: 14px;
+      background: linear-gradient(to right, #d7d7e0, #ffffff, #d7d7e0);
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .reveal-box {
+      margin-top: 32px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal-box.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .reveal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      color: var(--gold);
+      margin-bottom: 18px;
+      text-shadow: 0 0 18px rgba(246, 201, 110, 0.3);
+    }
+
+    .msg-btn {
+      background: linear-gradient(135deg, #ff758f, #ff9ebb);
+      color: #210b12;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 117, 143, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .msg-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(255, 117, 143, 0.55);
+    }
+
+    /* SCENE 3: Diary */
+    .book-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      height: min(500px, 74vh);
+      perspective: 1800px;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.45s ease;
+      backface-visibility: hidden;
+      border-radius: 8px 18px 18px 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .page.flipped {
+      transform: rotateY(-170deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .page-front {
+      width: 100%;
+      height: 100%;
+      background: var(--paper);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        rgba(195, 175, 155, 0.16) 28px
+      );
+      color: var(--ink);
+      padding: 26px 24px 20px;
+      border-radius: 8px 18px 18px 8px;
+      border-left: 8px solid #d9b89c;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .page-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #a67c52;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .page-front h3 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.1rem;
+      color: #7a4232;
+      margin-bottom: 14px;
+      line-height: 1.1;
+    }
+
+    .page-front p {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-bottom: 13px;
+      color: var(--ink);
+    }
+
+    .highlight-line {
+      font-weight: 600;
+      color: #7a4232 !important;
+      margin-top: 6px;
+    }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+      font-style: italic;
+    }
+
+    .gift-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(246, 201, 110, 0.18);
+      border: 1px solid rgba(200, 145, 70, 0.35);
+      padding: 13px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .gift-num {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #7a4232;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .gift-card p {
+      margin-bottom: 0;
+      font-size: 0.9rem;
+    }
+
+    .sign-off {
+      margin-top: auto;
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: 1.75rem;
+      color: #7a4232 !important;
+    }
+
+    .diary-controls {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.8);
+      min-width: 48px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- SCENE 1: Intro -->
+  <section class="scene active" id="scene-intro">
+    <h1 class="intro-title">Happy Birthday</h1>
+    <p class="intro-sub">December 31 • A little something for you</p>
+  </section>
+
+  <!-- SCENE 2: Cake & Candles (1 & 5) -->
+  <section class="scene" id="scene-cake">
+    <p class="hint-text" id="hint-text">Tap the candles to blow them out ✨</p>
+
+    <div class="cake-stage">
+      <div class="cake" id="cake" role="button" aria-label="Blow out the candles">
+        <div class="candles-row">
+          <div class="candle-wrap">
+            <div class="flame"></div>
+            <div class="smoke"></div>
+            <div class="wick"></div>
+            <div class="candle-num">1</div>
+          </div>
+          <div class="candle-wrap">
+            <div class="flame"></div>
+            <div class="smoke"></div>
+            <div class="wick"></div>
+            <div class="candle-num">5</div>
+          </div>
+        </div>
+        <div class="icing">
+          <span class="drip"></span>
+          <span class="drip"></span>
+          <span class="drip"></span>
+          <span class="drip"></span>
+          <span class="drip"></span>
+        </div>
+        <div class="tier-top"></div>
+        <div class="tier-bottom"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+
+    <div class="reveal-box" id="reveal-box">
+      <h2 class="reveal-title">Happy Birthday Mokshaa! 🎉</h2>
+      <button class="msg-btn" id="open-diary-btn">A message for you 💌</button>
+    </div>
+  </section>
+
+  <!-- SCENE 3: Interactive Diary -->
+  <section class="scene" id="scene-diary">
+    <div class="book-container">
+      <div class="book" id="book">
+
+        <!-- Page 1: Intro Note -->
+        <div class="page" data-page="1">
+          <div class="page-front">
+            <span class="page-tag">Page 1 of 7</span>
+            <h3>Before You Read...</h3>
+            <p>
+              This is for a birthday girl who is rare to find—the teasing type with a sharp mind and instincts that never miss. The one who somehow turns impossible things into possible ones.
+            </p>
+            <p>
+              And even when times got tough and she cried sometimes, she still handled everything and tried to make things better—except while trying to make something better, she just ended up making it the best.
+            </p>
+            <div class="page-footer">Tap Next to turn →</div>
+          </div>
+        </div>
+
+        <!-- Page 2 -->
+        <div class="page" data-page="2">
+          <div class="page-front">
+            <span class="page-tag">Page 2 of 7</span>
+            <h3>Happy 15th, Mokshaa</h3>
+            <p>
+              Hey Mokshaa, Happy Birthday! You’re finally 15, and it’s crazy to think it’s been over 4 years since our friendship started.
+            </p>
+            <p>
+              Honestly, we’ve fought so many times over the years, had endless arguments, and basically acted like rivals. But somewhere along the way, we started talking more, formed the <strong>M³ group with Manya</strong>, and somehow went from rivals to best friends.
+            </p>
+            <div class="page-footer">Tap Next to turn →</div>
+          </div>
+        </div>
+
+        <!-- Page 3 -->
+        <div class="page" data-page="3">
+          <div class="page-front">
+            <span class="page-tag">Page 3 of 7</span>
+            <h3>Same Brain Cells</h3>
+            <p>
+              Even though we still fight over the dumbest little things, so much has changed—back then, a fight meant talking less or avoiding each other. Now we fight for barely a day and end up talking sweet and funny the exact same day like nothing happened. Even when I start overthinking or assuming things, you’re always there to clear it up.
+            </p>
+            <p>
+              I’ve honestly never met anyone who matches my vibe the way you do—same weirdness, same brain cells, same instincts, same terrible jokes, and same mastermind energy. And yeah, you’re still the first person to actually outsmart me and win every argument (still not over how easily you caught my birthday surprise flop). I’ve always thought I was impossible for anyone to understand or read, but somehow you proved me completely wrong—reading me like an open book, predicting my habits, and casually saying I’m "predictable" for you. That honestly caught me off guard too.
+            </p>
+            <div class="page-footer">Tap Next to turn →</div>
+          </div>
+        </div>
+
+        <!-- Page 4 -->
+        <div class="page" data-page="4">
+          <div class="page-front">
+            <span class="page-tag">Page 4 of 7</span>
+            <h3>What You Changed</h3>
+            <p>
+              I’m genuinely so grateful to have you in my life. Before you, things felt pretty boring—I just kept everything bottled up inside my chest and didn’t really let my thoughts out. Having you around made things a lot more real—it actually gave me butterflies and a spark, bringing out feelings I wasn't even expecting.
+            </p>
+            <p>
+              You taught me how to actually talk about what’s going on, how not to carry everything by myself, how to ask for help, and how to stop overthinking. Somehow, you made me feel safe opening up to you more than anyone else.
+            </p>
+            <div class="page-footer">Tap Next to turn →</div>
+          </div>
+        </div>
+
+        <!-- Page 5 -->
+        <div class="page" data-page="5">
+          <div class="page-front">
+            <span class="page-tag">Page 5 of 7</span>
+            <h3>Still Stuck With Me</h3>
+            <p>
+              And I’m definitely never going to stop teasing you—because every time I do, you either get mad at me or keep smiling, and seeing you smile genuinely makes my day. Also, I still haven’t fully recovered from that one time you casually dropped "technically ur" and acted like nothing happened. My mind genuinely went completely blank, my heart was racing for no reason, and I couldn’t focus on a single thing the whole day because that one message kept looping in my head. So yeah—thanks for ruining my concentration.
+            </p>
+            <p>
+              I’ll always be really, really thankful to have someone like you in my life. Even when the year feels heavy or the distance is annoying, just remember you're still stuck with me. And honestly, I’m still not done with you—because we still have plenty of time to make more moments and memories together.
+            </p>
+            <p class="highlight-line">
+              Once again, Mokshaa, Happy Birthday and Happy New Year—wishing you a happy journey into 2027!
+            </p>
+            <div class="page-footer">Tap Next to turn →</div>
+          </div>
+        </div>
+
+        <!-- Page 6 -->
+        <div class="page" data-page="6">
+          <div class="page-front">
+            <span class="page-tag">Page 6 of 7</span>
+            <h3>Two Gifts For You</h3>
+            <p>
+              Since we’re so far away and I can’t hand you a real gift, I want to give you two things instead:
+            </p>
+            <div class="gift-card">
+              <span class="gift-num">1</span>
+              <p>You can ask me <strong>anything you want</strong>, and I’ll be completely honest about it.</p>
+            </div>
+            <div class="gift-card">
+              <span class="gift-num">2</span>
+              <p>You can ask me for <strong>any promise you want</strong>, and I’m ready to give it to you and keep it.</p>
+            </div>
+            <div class="page-footer">One last page →</div>
+          </div>
+        </div>
+
+        <!-- Page 7: Final Closing Note -->
+        <div class="page" data-page="7">
+          <div class="page-front">
+            <span class="page-tag">Page 7 of 7</span>
+            <h3>One Last Thing</h3>
+            <p>
+              Just three days ago, you were overthinking and worrying that you’d have a bad birthday—and I told you not to worry because my message would make you happy and I’d make sure you laughed. And look—even before your birthday officially started, I already got you laughing uncontrollably.
+            </p>
+            <p>
+              Just like you smiled yesterday, please smile and laugh every day without worrying about the bad stuff. Don’t take everything on yourself, and don’t overthink things from the past. This day only comes once a year, so celebrate it happily.
+            </p>
+            <p>
+              And even if anything bad happens, I’m still right there with you—to make you laugh, help you forget the bad things, and listen whenever things get harder.
+            </p>
+            <p class="sign-off">Happy Birthday, Momo-chan ✨</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="diary-controls">
+        <button class="nav-btn" id="prev-btn" disabled>← Prev</button>
+        <span class="page-indicator" id="page-indicator">1 / 7</span>
+        <button class="nav-btn" id="next-btn">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 65; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.6 + 1;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.top = `${Math.random() * 100}%`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.setProperty('--dur', `${Math.random() * 3 + 2}s`);
+      starsContainer.appendChild(star);
+    }
+
+    const sceneIntro = document.getElementById('scene-intro');
+    const sceneCake = document.getElementById('scene-cake');
+    const sceneDiary = document.getElementById('scene-diary');
+
+    setTimeout(() => {
+      sceneIntro.classList.remove('active');
+      sceneCake.classList.add('active');
+    }, 2600);
+
+    const cake = document.getElementById('cake');
+    const flames = document.querySelectorAll('.flame');
+    const smokes = document.querySelectorAll('.smoke');
+    const hintText = document.getElementById('hint-text');
+    const revealBox = document.getElementById('reveal-box');
+    let blownOut = false;
+
+    cake.addEventListener('click', () => {
+      if (blownOut) return;
+      blownOut = true;
+
+      flames.forEach((f) => f.classList.add('out'));
+      smokes.forEach((s) => s.classList.add('puff'));
+      hintText.style.opacity = '0';
+
+      launchConfetti();
+
+      setTimeout(() => {
+        revealBox.classList.add('show');
+      }, 450);
+    });
+
+    document.getElementById('open-diary-btn').addEventListener('click', () => {
+      sceneCake.classList.remove('active');
+      sceneDiary.classList.add('active');
+    });
+
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const pageIndicator = document.getElementById('page-indicator');
+    let currentPage = 0;
+
+    pages.forEach((page, index) => {
+      page.style.zIndex = pages.length - index;
+    });
+
+    function updateDiary() {
+      pages.forEach((page, index) => {
+        page.classList.toggle('flipped', index < currentPage);
+      });
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === pages.length - 1;
+      pageIndicator.textContent = `${currentPage + 1} / ${pages.length}`;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (currentPage < pages.length - 1) {
+        currentPage++;
+        updateDiary();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 0) {
+        currentPage--;
+        updateDiary();
+      }
+    });
+
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let animId;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function launchConfetti() {
+      const colors = ['#f6c96e', '#ff8fa3', '#a0c4ff', '#ffd6a5', '#caffbf'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2 - 40,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -12 - 3,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 10
+      }));
+      cancelAnimationFrame(animId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.rotation += p.rotSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+
+      confettiPieces = confettiPieces.filter((p) => p.y < canvas.height + 30);
+      if (confettiPieces.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      }
+    }
+  </script>
+</body>
+</html>
 
